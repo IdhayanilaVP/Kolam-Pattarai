@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kolam Pattarai</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  canvas#fireworks {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+  <h1 class="title">✨ Kolam Pattarai ✨</h1>
+  <p class="subtitle">“Drawing Traditions, Connecting Hearts”</p>
+
+  <select id="mainDropdown" onchange="handleMainDropdown()">
+    <option value="">-- Select Kolam Type --</option>
+    <option value="interweave">🤍 Inter Weave Kolam</option>
+    <option value="divine">🌸 Divine Kolam</option>
+    <option value="kalaichithiram">🎨 Kalaichithiram</option>
+    <option value="muggu">🖌️ Muggu Canvas</option>
+    <option value="mandela">🖤 Mandela Kolam</option>
+    <option value="cartoon">😍 Cartoon</option>
+    <option value="kolamlab">⚗️ Kolam Lab</option>
+    <option value="exit">❌ Exit</option>
+  </select>
+  <div id="dynamicContent" class="dynamic-box"></div>
+</div>
+<script src="script.js"></script>
+<script>
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const fireworks = [];
+
+class Firework {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.particles = [];
+    const colors = ["#ff0055","#ffdd00","#00ffee","#ff5500","#aa00ff","#00ff88"];
+    const particleCount = 50 + Math.floor(Math.random()*30); // more particles
+    for(let i=0;i<particleCount;i++){
+      const angle = Math.random()*2*Math.PI;
+      const speed = Math.random()*5 + 2;
+      const size = Math.random()*3 + 1;
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      this.particles.push({x:this.x, y:this.y, dx:Math.cos(angle)*speed, dy:Math.sin(angle)*speed, life:50+Math.random()*30, color, size});
+    }
+  }
+  update(){
+    this.particles.forEach(p=>{
+      p.x += p.dx;
+      p.y += p.dy;
+      p.dy += 0.03; // gravity
+      p.dx *= 0.98; // drag
+      p.dy *= 0.98;
+      p.life--;
+    });
+  }
+  draw(ctx){
+    this.particles.forEach(p=>{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(p.life/80,0);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+  }
+  isDead(){ return this.particles.every(p=>p.life<=0);}
+}
+
+function animate(){
+  ctx.fillStyle="rgba(0,0,0,0.15)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  fireworks.forEach((fw,i)=>{
+    fw.update();
+    fw.draw(ctx);
+    if(fw.isDead()) fireworks.splice(i,1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+function launchFirework(){
+  const x = Math.random()*canvas.width;
+  const y = Math.random()*canvas.height*0.5;
+  fireworks.push(new Firework(x,y));
+}
+
+setInterval(launchFirework,800);
+animate();
+
+window.addEventListener("resize",()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
